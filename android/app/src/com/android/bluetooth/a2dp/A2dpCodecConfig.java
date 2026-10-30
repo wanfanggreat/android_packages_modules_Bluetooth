@@ -32,7 +32,6 @@ import android.util.Log;
 
 import com.android.bluetooth.R;
 import com.android.bluetooth.flags.Flags;
-import com.android.modules.utils.build.SdkLevel;
 
 import java.util.List;
 import java.util.Objects;
@@ -307,12 +306,14 @@ class A2dpCodecConfig {
         // configuration, which is often offloaded. This configuration can be overridden
         // by setting the system property for LHDCv5 codec priority, e.g. in case SBC
         // is not offloaded on the platform.
+        // On this device LHDC must stay off by default: the QTI A2DP encoder has no
+        // LHDC support and the audio policy A2DP encodedFormats whitelist has no
+        // AUDIO_FORMAT_LHDC, so a negotiated LHDC stream is rejected by
+        // AudioPolicyManager. The property can still override it for debugging.
         value =
                 SystemProperties.getInt(
                         "bluetooth.a2dp.source.lhdcv5_priority.config",
-                        SdkLevel.isAtLeastC()
-                                ? 5002
-                                : BluetoothCodecConfig.CODEC_PRIORITY_DISABLED);
+                        BluetoothCodecConfig.CODEC_PRIORITY_DISABLED);
 
         if ((value >= BluetoothCodecConfig.CODEC_PRIORITY_DISABLED)
                 && (value < BluetoothCodecConfig.CODEC_PRIORITY_HIGHEST)) {
